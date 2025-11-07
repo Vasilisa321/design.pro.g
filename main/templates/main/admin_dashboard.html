@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <h1>Панель администратора</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">Всего: {{ stats.total }}</div>
+        <div class="stat-card">Новые: {{ stats.new }}</div>
+        <div class="stat-card">В работе: {{ stats.in_progress }}</div>
+        <div class="stat-card">Выполнено: {{ stats.completed }}</div>
+    </div>
+
+    <div class="admin-actions">
+        <a href="{% url 'manage_categories' %}" class="btn-primary">Управление категориями</a>
+    </div>
+
+    <div class="applications-list">
+        <h2>Все заявки</h2>
+        {% for application in applications %}
+            <div class="application-item">
+                <h3>{{ application.title }}</h3>
+                <p>Пользователь: {{ application.user.username }}</p>
+                <p>Статус: {{ application.get_status_display }}</p>
+                <a href="{% url 'update_application_status' application.pk %}" class="btn-secondary">Изменить статус</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

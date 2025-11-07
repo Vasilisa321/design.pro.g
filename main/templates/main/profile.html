@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет - Design.pro{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <h1>Личный кабинет</h1>
+    <p>Добро пожаловать, {{ user.first_name|default:user.username }}!</p>
+</div>
+
+<div class="profile-actions">
+    <a href="" class="btn-success">+ Создать заявку</a>
+</div>
+
+<div class="applications-section">
+    <h2>Мои заявки</h2>
+
+    <!-- Фильтр по статусу -->
+    <div class="status-filter">
+        <a href="?status=" class="filter-btn {% if not status_filter %}active{% endif %}">Все</a>
+        <a href="?status=new" class="filter-btn {% if status_filter == 'new' %}active{% endif %}">Новые</a>
+        <a href="?status=in_progress" class="filter-btn {% if status_filter == 'in_progress' %}active{% endif %}">В работе</a>
+        <a href="?status=completed" class="filter-btn {% if status_filter == 'completed' %}active{% endif %}">Выполненные</a>
+    </div>
+
+    {% if applications %}
+        <div class="applications-grid">
+            {% for application in applications %}
+            <div class="application-card status-{{ application.status }}">
+                <div class="application-header">
+                    <h3>{{ application.title }}</h3>
+                    <span class="status-badge {{ application.status }}">
+                        {{ application.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="application-info">
+                    <p><strong>Категория:</strong> {{ application.category.name }}</p>
+                    <p><strong>Дата создания:</strong> {{ application.created_at|date:"d.m.Y H:i" }}</p>
+                    {% if application.description %}
+                    <p><strong>Описание:</strong> {{ application.description|truncatewords:20 }}</p>
+                    {% endif %}
+                </div>
+
+                {% if application.photo %}
+                <div class="application-photo">
+                    <img src="" alt="{{ application.title }}">
+                </div>
+                {% endif %}
+
+                {% if application.status == 'new' %}
+                <div class="application-actions">
+                    <form method="post" action="" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger" onclick="return confirm('Вы уверены, что хотите удалить эту заявку?')">Удалить</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if application.comment %}
+                <div class="admin-comment">
+                    <strong>Комментарий администратора:</strong>
+                    <p>{{ application.comment }}</p>
+                </div>
+                {% endif %}
+
+                {% if application.design_image %}
+                <div class="design-image">
+                    <strong>Дизайн-проект:</strong>
+                    <img src="" alt="Дизайн проекта">
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-applications">
+            <p>У вас пока нет заявок</p>
+            <a href="" class="btn-success">Создать первую заявку</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .profile-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .profile-header h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-actions {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .btn-success {
+        background: #27ae60;
+        color: white;
+        padding: 1rem 2rem;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.3s ease;
+    }
+
+    .btn-success:hover {
+        background: #219a52;
+    }
+
+    .applications-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+    }
+
+    .status-filter {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid #3498db;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #3498db;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+        background: #3498db;
+        color: white;
+    }
+
+    .applications-grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    }
+
+    .application-card {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .application-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .application-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .application-header h3 {
+        margin: 0;
+        color: #2c3e50;
+        flex: 1;
+        margin-right: 1rem;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-badge.new {
+        background: #ffeaa7;
+        color: #856404;
+    }
+
+    .status-badge.in_progress {
+        background: #a3e4d7;
+        color: #0b5345;
+    }
+
+    .status-badge.completed {
+        background: #abebc6;
+        color: #145a32;
+    }
+
+    .application-info p {
+        margin: 0.5rem 0;
+        color: #666;
+    }
+
+    .application-photo img,
+    .design-image img {
+        width: 100%;
+        max-height: 200px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-top: 1rem;
+    }
+
+    .application-actions {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+
+    .btn-danger:hover {
+        background: #c0392b;
+    }
+
+    .admin-comment {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border-left: 4px solid #3498db;
+    }
+
+    .no-applications {
+        text-align: center;
+        padding: 3rem;
+        color: #7f8c8d;
+    }
+
+    @media (max-width: 768px) {
+        .applications-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .application-header {
+            flex-direction: column;
+        }
+
+        .status-badge {
+            margin-top: 0.5rem;
+            align-self: flex-start;
+        }
+    }
+</style>
+{% endblock %}
