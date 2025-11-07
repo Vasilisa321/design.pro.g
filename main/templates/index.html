@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design.pro - Дизайн интерьеров</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Design.pro</h1>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/login">Вход</a>
+                <a href="/register">Регистрация</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Создаем красивые интерьеры</h2>
+            <p>Профессиональный дизайн вашего помещения</p>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Заявок в работе</h3>
+                <p class="stat-number">{{ in_progress_count }}</p>
+            </div>
+        </section>
+
+        <section class="portfolio">
+            <h2>Наши работы</h2>
+            <div class="portfolio-grid">
+                {% for app in completed_applications %}
+                <div class="portfolio-item">
+                    {% if app.design_image %}
+                    <img src="{{ app.design_image.url }}" alt="{{ app.title }}">
+                    {% endif %}
+                    <h4>{{ app.title }}</h4>
+                    <p>{{ app.category.name }}</p>
+                    <span>{{ app.created_at|date:"d.m.Y" }}</span>
+                </div>
+                {% empty %}
+                <p>Пока нет выполненных работ</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Design.pro. Все права защищены.</p>
+    </footer>
+</body>
+</html>

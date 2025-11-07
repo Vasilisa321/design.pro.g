@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="categories-management">
+    <h1>Управление категориями</h1>
+    
+    <div class="add-category">
+        <h2>Добавить категорию</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.name }}
+            <button type="submit" name="add" class="btn-primary">Добавить</button>
+        </form>
+    </div>
+
+    <div class="categories-list">
+        <h2>Существующие категории</h2>
+        {% for category in categories %}
+            <div class="category-item">
+                <span>{{ category.name }}</span>
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="category_id" value="{{ category.id }}">
+                    <button type="submit" name="delete" class="btn-danger">Удалить</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+
+    <a href="" class="btn-secondary">Назад</a>
+</div>
+{% endblock %}
