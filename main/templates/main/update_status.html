@@ -3,69 +3,97 @@
 {% block content %}
 <div class="status-update-container">
     <h2>Изменение статуса заявки</h2>
+
     <div class="application-info">
         <p><strong>Заявка:</strong> {{ application.title }}</p>
         <p><strong>Пользователь:</strong> {{ application.user.username }}</p>
-        <p><strong>Текущий статус:</strong> {{ application.get_status_display }}</p>
+        <p><strong>Текущий статус:</strong>
+            <span class="status-badge {{ application.status }}">
+                {{ application.get_status_display }}
+            </span>
+        </p>
+
+        {% if application.photo %}
+        <div class="current-photo">
+            <strong>Текущее фото помещения:</strong>
+            <div class="image-container">
+                <img src="{{ application.photo.url }}" alt="{{ application.title }}">
+            </div>
+        </div>
+        {% endif %}
     </div>
 
+    {% if application.status == 'new' %}
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        {% if form.non_field_errors %}
-        <div class="error-message">
-            {% for error in form.non_field_errors %}
-            <p>{{ error }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
-
         <div class="form-group">
-            <label for=>Статус *</label>
+            <label>Новый статус *</label>
             {{ form.status }}
-            {% if form.status.errors %}
-            <div class="field-error">
-                {% for error in form.status.errors %}
-                <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-            {% endif %}
         </div>
 
         <div class="form-group">
-            <label for=>Комментарий</label>
+            <label>Комментарий</label>
             {{ form.comment }}
-            {% if form.comment.errors %}
-            <div class="field-error">
-                {% for error in form.comment.errors %}
-                <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-            {% endif %}
             <div class="help-text">Обязательно для статуса "Принято в работу"</div>
         </div>
 
         <div class="form-group">
-            <label for=>Изображение дизайна</label>
+            <label>Изображение дизайна</label>
             {{ form.design_image }}
-            {% if form.design_image.errors %}
-            <div class="field-error">
-                {% for error in form.design_image.errors %}
-                <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-            {% endif %}
             <div class="help-text">Обязательно для статуса "Выполнено"</div>
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn-primary">Сохранить изменения</button>
+            <button type="submit" class="btn-primary">Сохранить</button>
             <a href="{% url 'admin_dashboard' %}" class="btn-secondary">Отмена</a>
         </div>
     </form>
+    {% else %}
+    <div class="alert alert-info">
+        <p>Эта заявка уже обработана и не может быть изменена.</p>
+
+        {% if application.design_image %}
+        <div class="current-design">
+            <strong>Дизайн-проект:</strong>
+            <div class="image-container">
+                <img src="{{ application.design_image.url }}" alt="Дизайн проекта">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
 </div>
 
 <style>
+
+.image-container {
+    max-width: 100%;
+    margin: 0.5rem 0;
+    display: flex;
+    justify-content: center;
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.image-container img {
+    max-width: 100%;
+    max-height: 400px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.current-photo,
+.current-design {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+/* Остальные стили */
 .status-update-container {
     max-width: 600px;
     margin: 0 auto;
@@ -79,8 +107,16 @@
     margin-bottom: 2rem;
 }
 
-.application-info p {
-    margin: 0.5rem 0;
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-badge.new {
+    background: #ffa7a7;
+    color: #850404;
 }
 
 .form-group {
@@ -91,7 +127,6 @@
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 600;
-    color: #2c3e50;
 }
 
 .form-group input,
@@ -99,22 +134,13 @@
 .form-group textarea {
     width: 100%;
     padding: 0.75rem;
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: border-color 0.3s ease;
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-    outline: none;
-    border-color: #3498db;
+    border: 1px solid #ddd;
+    border-radius: 4px;
 }
 
 .help-text {
     font-size: 0.875rem;
-    color: #6c757d;
+    color: #666;
     margin-top: 0.25rem;
 }
 
@@ -129,16 +155,8 @@
     color: white;
     padding: 1rem 2rem;
     border: none;
-    border-radius: 8px;
+    border-radius: 4px;
     cursor: pointer;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: background 0.3s ease;
-    flex: 1;
-}
-
-.btn-primary:hover {
-    background: #2980b9;
 }
 
 .btn-secondary {
@@ -146,35 +164,15 @@
     color: white;
     padding: 1rem 2rem;
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: 4px;
     text-align: center;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: background 0.3s ease;
-    flex: 1;
 }
 
-.btn-secondary:hover {
-    background: #545b62;
-}
-
-.error-message {
-    background: #f8d7da;
-    color: #721c24;
+.alert {
     padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border: 1px solid #f5c6cb;
-}
-
-.field-error {
-    color: #dc3545;
-    font-size: 0.875rem;
-    margin-top: 0.5rem;
-}
-
-.field-error p {
-    margin: 0.25rem 0;
+    background: #d1ecf1;
+    border-radius: 4px;
+    color: #0c5460;
 }
 </style>
 {% endblock %}

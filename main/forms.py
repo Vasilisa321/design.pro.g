@@ -109,6 +109,7 @@ class CategoryForm(forms.ModelForm):
             })
         }
 
+
 class ApplicationStatusForm(forms.ModelForm):
     class Meta:
         model = Application
@@ -125,19 +126,61 @@ class ApplicationStatusForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Убедимся, что все статусы доступны для выбора
-        self.fields['status'].choices = Application.STATUS_CHOICES
+
+
+        current_status = self.instance.status if self.instance else 'new'
+
+        if current_status == 'new':
+
+            self.fields['status'].choices = [
+                ('in_progress', 'Принято в работу'),
+                ('completed', 'Выполнено')
+            ]
+        else:
+
+            self.fields['status'].widget.attrs['disabled'] = True
+            self.fields['status'].required = False
 
     def clean(self):
         cleaned_data = super().clean()
         status = cleaned_data.get('status')
         design_image = cleaned_data.get('design_image')
         comment = cleaned_data.get('comment')
+        current_status = self.instance.status if self.instance else 'new'
 
-        if status == 'completed' and not design_image:
-            raise ValidationError({'design_image': 'Для статуса "Выполнено" необходимо прикрепить изображение дизайна'})
 
-        if status == 'in_progress' and not comment:
-            raise ValidationError({'comment': 'Для статуса "Принято в работу" необходим комментарий'})
+        if current_status != 'new':
+            raise ValidationError('Нельзя изменить статус заявки, которая уже в работе или выполнена')
+
+
+        if status == 'completed':
+            if not design_image:
+                raise ValidationError({
+                    'design_image': 'Для статуса "Выполнено" необходимо прикрепить изображение дизайна'
+                })
+
+
+        if status == 'in_progress':
+            if not comment or not comment.strip():
+                raise ValidationError({
+                    'comment': 'Для статуса "Принято в работу" необходим комментарий'
+                })
 
         return cleaned_data
+
+    def save(self, commit=True):
+
+        if 'status' in self.fields and self.fields['status'].widget.attrs.get('disabled'):
+            self.fields['status'].widget.attrs.pop('disabled')
+            self.instance.status = self.cleaned_data.get('status')
+
+        instance = super().save(commit=False)
+
+
+        if self.instance.status in ['in_progress', 'completed'] and self.instance.status != self.initial.get('status'):
+
+            pass
+
+        if commit:
+            instance.save()
+        return instance

@@ -65,10 +65,6 @@ def user_login(request):
                     return redirect('profile')
             else:
                 messages.error(request, 'Неверный логин или пароль')
-        else:
-
-            pass
-
     else:
         form = CustomAuthenticationForm()
 
@@ -100,32 +96,33 @@ def profile(request):
 
 @login_required
 def create_application(request):
-    if request.method == 'POST':
-        form = ApplicationForm(request.POST, request.FILES)
-        if form.is_valid():
-            application = form.save(commit=False)
-            application.user = request.user
-            application.save()
-            messages.success(request, 'Заявка успешно создана!')
-            return redirect('profile')
+    try:
+        if request.method == 'POST':
+            form = ApplicationForm(request.POST, request.FILES)
+            if form.is_valid():
+                application = form.save(commit=False)
+                application.user = request.user
+                application.save()
+                messages.success(request, 'Заявка успешно создана!')
+                return redirect('profile')
+            else:
+                messages.error(request, 'Пожалуйста, исправьте ошибки в форме')
         else:
-            messages.error(request, 'Пожалуйста, исправьте ошибки в форме')
-    else:
-        form = ApplicationForm()
+            form = ApplicationForm()
 
-    categories = Category.objects.all()
-    context = {
-        'form': form,
-        'categories': categories,
-    }
-    return render(request, 'main/create_application.html', context)
+        context = {'form': form}
+        return render(request, 'main/create_application.html', context)
+
+    except Exception as e:
+        messages.error(request, f'Произошла ошибка при создании заявки: {str(e)}')
+        return redirect('profile')
 
 
 @login_required
 def delete_application(request, pk):
     application = get_object_or_404(Application, pk=pk, user=request.user)
 
-    if application.status not in ['new']:
+    if application.status != 'new':
         messages.error(request, 'Нельзя удалить заявку, которая уже в работе или выполнена')
         return redirect('profile')
 
@@ -172,7 +169,7 @@ def update_application_status(request, pk):
         if form.is_valid():
             application = form.save()
             messages.success(request,
-                             f'Статус заявки "{application.title}" успешно изменен на "{application.get_status_display()}"')
+                           f'Статус заявки "{application.title}" успешно изменен на "{application.get_status_display()}"')
             return redirect('admin_dashboard')
         else:
             messages.error(request, 'Пожалуйста, исправьте ошибки в форме')
@@ -185,43 +182,8 @@ def update_application_status(request, pk):
     }
     return render(request, 'main/update_status.html', context)
 
+
 @login_required
-def delete_application(request, pk):
-    application = get_object_or_404(Application, pk=pk, user=request.user)
-
-    if application.status != 'new':
-        messages.error(request, 'Нельзя удалить заявку, которая уже в работе или выполнена')
-        return redirect('profile')
-
-    if request.method == 'POST':
-        application.delete()
-        messages.success(request, 'Заявка успешно удалена')
-        return redirect('profile')
-
-    return render(request, 'main/confirm_delete.html', {'application': application})
-
-def create_application(request):
-    try:
-        if request.method == 'POST':
-            form = ApplicationForm(request.POST, request.FILES)
-            if form.is_valid():
-                application = form.save(commit=False)
-                application.user = request.user
-                application.save()
-                messages.success(request, 'Заявка успешно создана!')
-                return redirect('profile')
-            else:
-                messages.error(request, 'Пожалуйста, исправьте ошибки в форме')
-        else:
-            form = ApplicationForm()
-
-        context = {'form': form}
-        return render(request, 'main/create_application.html', context)
-
-    except Exception as e:
-        messages.error(request, f'Произошла ошибка при создании заявки: {str(e)}')
-        return redirect('profile')
-
 @user_passes_test(is_admin)
 def manage_categories(request):
     if request.method == 'POST':
@@ -252,4 +214,3 @@ def manage_categories(request):
         'categories': categories,
     }
     return render(request, 'main/manage_categories.html', context)
-

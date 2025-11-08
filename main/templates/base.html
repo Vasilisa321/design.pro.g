@@ -13,7 +13,7 @@
         }
 
         .header {
-            background: #2c3e50;
+            background: #2c3450;
             padding: 1rem 0;
         }
 
@@ -76,9 +76,9 @@
         }
 
         .message.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: #adbeff;
+            color: #151e3a;
+            border: 1px solid #151e3a;
         }
 
         .message.error {
@@ -139,11 +139,11 @@
 
     <div class="container">
         {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="message {{ message.tags }}">{{ message }}</div>
-            {% endfor %}
-        </div>
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
         {% endif %}
 
         {% block content %}

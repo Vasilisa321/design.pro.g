@@ -35,13 +35,13 @@
                 <label for=>Логин *</label>
                 {{ form.username }}
                 {% if form.username.errors %}
-                    <div class="field-error">
-                        {% for error in form.username.errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-                    </div>
+                <div class="field-error">
+                    {% for error in form.username.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
                 {% endif %}
-                <div class="help-text">{{ form.username.help_text }}</div>
+                <div class="help-text">Только латинские буквы, цифры и символы: @/./+/-/_</div>
             </div>
 
             <div class="form-group">
@@ -131,7 +131,7 @@
 
     .auth-subtitle {
         text-align: center;
-        color: #7f8c8d;
+        color: #e4fdff;
         margin-bottom: 2rem;
     }
 
@@ -143,7 +143,7 @@
         display: block;
         margin-bottom: 0.5rem;
         font-weight: 600;
-        color: #2c3e50;
+        color: #202b4a;
     }
 
     .form-group input {
@@ -157,8 +157,8 @@
 
     .form-group input:focus {
         outline: none;
-        border-color: #3498db;
-        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        border-color: #345bdb;
+        box-shadow: 0 0 0 3px rgba(52, 80, 219, 0.1);
     }
 
     .form-group input::placeholder {
@@ -191,7 +191,7 @@
 
     .btn-primary {
         width: 100%;
-        background: #3498db;
+        background: #34d5db;
         color: white;
         padding: 1rem;
         border: none;
@@ -203,7 +203,7 @@
     }
 
     .btn-primary:hover {
-        background: #2980b9;
+        background: #2993b9;
     }
 
     .auth-links {
@@ -214,7 +214,7 @@
     }
 
     .auth-links a {
-        color: #3498db;
+        color: #34bcdb;
         text-decoration: none;
         font-weight: 600;
     }
@@ -249,4 +249,19 @@
         }
     }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameInput = document.querySelector('#id_username');
+
+    if (usernameInput) {
+        usernameInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9@._+-]/g, '');
+        });
+
+        usernameInput.addEventListener('blur', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9@._+-]/g, '');
+        });
+    }
+});
+</script>
 {% endblock %}
